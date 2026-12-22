@@ -110,6 +110,9 @@
   .menu-btn.danger{color:var(--red);border-color:#fecaca;background:#fef2f2;}
   .menu-btn:active{filter:brightness(0.95);}
   .menu-btn:disabled{opacity:.4;}
+  .action-bar{position:sticky;bottom:-16px;z-index:5;margin:0 -16px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));
+    background:#fff;border-top:1px solid var(--border);}
+  .action-bar .menu-row{margin:0;}
 
   .log-box{margin-bottom:14px;}
   .log-box .log-title{font-size:11px;color:var(--muted);margin-bottom:6px;}
@@ -445,14 +448,6 @@ function renderSheet(){
       <div class="columna-label">Columna</div>
       <div class="columna-grid" id="columnaGrid">${columnaButtonsHtml}</div>
 
-      <div class="menu-row">
-        <button class="menu-btn warn" id="deshacerBtn"><span class="ic">↩</span>Deshacer</button>
-        <button class="menu-btn primary" id="sumarBtn"><span class="ic">✔</span>Sumar</button>
-      </div>
-    </div>
-
-    <div class="menu-row">
-      <button class="menu-btn" id="otroArticuloBtn"><span class="ic">➜</span>Otro artículo</button>
     </div>
 
     <div class="log-box">
@@ -466,6 +461,14 @@ function renderSheet(){
     </div>
 
     ${entry ? '<button class="delete-link" id="deleteArticleBtn">Eliminar artículo completo</button>' : ''}
+
+    <div class="action-bar">
+      <div class="menu-row">
+        <button class="menu-btn warn ${hasSpq ? "" : "locked"}" id="deshacerBtn"><span class="ic">↩</span>Deshacer</button>
+        <button class="menu-btn primary ${hasSpq ? "" : "locked"}" id="sumarBtn"><span class="ic">✔</span>Sumar</button>
+        <button class="menu-btn" id="otroArticuloBtn"><span class="ic">➜</span>Otro artículo</button>
+      </div>
+    </div>
   `;
 
   document.getElementById("sheetClose").addEventListener("click", closeSheet);
@@ -502,6 +505,10 @@ function updateLockState(){
   const locked = spq <= 0;
   const section = document.getElementById("entrySection");
   if(section) section.classList.toggle("locked", locked);
+  ["deshacerBtn","sumarBtn"].forEach(id => {
+    const b = document.getElementById(id);
+    if(b) b.classList.toggle("locked", locked);
+  });
   const msg = document.getElementById("spqLockedMsg");
   if(msg) msg.style.display = locked ? "" : "none";
 }
